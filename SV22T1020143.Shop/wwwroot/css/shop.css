@@ -1,0 +1,45 @@
+﻿/* wwwroot/css/shop.css */
+.product-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .product-card .card-img-top {
+        transition: transform 0.3s;
+    }
+
+    .product-card:hover .card-img-top {
+        transform: scale(1.05);
+    }
+
+.product-thumb:hover {
+    border-color: #0d6efd;
+    transform: scale(1.05);
+    transition: all 0.2s;
+}
+
+/* Toast notification */
+.toast {
+    z-index: 1050;
+}
+
+/* Pagination */
+.pagination .page-link {
+    color: #0d6efd;
+}
+
+.pagination .active .page-link {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+}
+
+/* Quantity input */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    opacity: 1;
+}

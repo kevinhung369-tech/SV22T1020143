@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+	<StaticWebAssetBasePath>_content/Shop</StaticWebAssetBasePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SV22T1020143.Admin\SV22T1020143.Admin.csproj" />
+    <ProjectReference Include="..\SV22T1020143.BusinessLayers\SV22T1020143.BusinessLayers.csproj" />
+    <ProjectReference Include="..\SV22T1020143.DomainModels\SV22T1020143.DomainModels.csproj" />
+    <ProjectReference Include="..\SV22T1020143.Models\SV22T1020143.Models.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.1.0" />
+  </ItemGroup>
+
+</Project>

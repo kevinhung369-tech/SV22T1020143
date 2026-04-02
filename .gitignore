@@ -1,0 +1,27 @@
+# Visual Studio files
+.vs/
+.vscode/
+.idea/
+
+# Build results
+bin/
+obj/
+*.user
+*.suo
+*.sln.docstates
+
+# NuGet
+*.nupkg
+*.nuget.props
+*.nuget.targets
+
+# IDE
+*.vsp
+*.vspx
+*.sap
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
