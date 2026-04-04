@@ -12,8 +12,4 @@
     <None Remove="Sercurity\**" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\SV22T1020143.DomainModels\SV22T1020143.DomainModels.csproj" />
-  </ItemGroup>
-
 </Project>

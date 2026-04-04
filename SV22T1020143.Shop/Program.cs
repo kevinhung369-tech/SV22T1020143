@@ -12,13 +12,13 @@ builder.Services.AddControllersWithViews()
         option.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
     });
 
-// Configure Authentication (cho phép đăng nhập riêng biệt với Admin)
+// Configure Authentication
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(option =>
     {
         option.Cookie.Name = "LiteCommerce.Shop";
-        option.LoginPath = "/Account/Login";
-        option.AccessDeniedPath = "/Account/AccessDenied";
+        option.LoginPath = "/Account/Login";              // ✅ FIX
+        option.AccessDeniedPath = "/Account/AccessDenied"; // ✅ FIX
         option.ExpireTimeSpan = TimeSpan.FromDays(7);
         option.SlidingExpiration = true;
         option.Cookie.HttpOnly = true;
@@ -40,6 +40,7 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
 }
+
 app.UseStaticFiles();
 app.UseRouting();
 
@@ -47,22 +48,17 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseSession();
 
-// Configure Routing
-app.MapControllerRoute(
-    name: "root",
-    pattern: "",
-    defaults: new { area = "Shop", controller = "Home", action = "Index" });
-
+// ✅ ROUTING CHUẨN (KHÔNG DÙNG AREA)
 app.MapControllerRoute(
     name: "default",
-    pattern: "{area=Shop}/{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 // Configure default format
 var cultureInfo = new CultureInfo("vi-VN");
 CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
 CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 
-// Configure Application Context (dùng chung với Admin)
+// Configure Application Context
 ApplicationContext.Configure
 (
     httpContextAccessor: app.Services.GetRequiredService<IHttpContextAccessor>(),
@@ -70,11 +66,11 @@ ApplicationContext.Configure
     configuration: app.Configuration
 );
 
-// Get Connection String from appsettings.json
+// Get Connection String
 string connectionString = builder.Configuration.GetConnectionString("LiteCommerceDB")
     ?? throw new InvalidOperationException("ConnectionString 'LiteCommerceDB' not found.");
 
-// Initialize Business Layer Configuration
+// Initialize Business Layer
 SV22T1020143.BusinessLayers.Configuration.Initialize(connectionString);
 
 app.Run();

@@ -1,0 +1,53 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+    Layout = "_ShopLayout";   // đảm bảo dùng đúng layout
+}
+
+<!-- BANNER -->
+<div style="background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 60px;
+            border-radius: 20px;
+            text-align: center;">
+
+    <h1 style="font-size: 42px; font-weight: bold;">
+        Chào mừng đến với Hùng Nguyễn Shop
+    </h1>
+
+    <p style="font-size: 18px;">
+        Khám phá những sản phẩm chất lượng cao với giá tốt nhất
+    </p>
+
+    <a href="/Product" class="btn btn-light mt-3 px-4 py-2 rounded-pill fw-bold">
+        Mua sắm ngay
+    </a>
+</div>
+
+<!-- DANH MỤC -->
+<h3 class="mt-5 mb-3 text-center">Danh mục sản phẩm</h3>
+
+<div class="row text-center">
+    <div class="col-md-2"><div class="card p-3">Nội thất</div></div>
+    <div class="col-md-2"><div class="card p-3">Điện tử</div></div>
+    <div class="col-md-2"><div class="card p-3">Phụ kiện</div></div>
+    <div class="col-md-2"><div class="card p-3">Gia dụng</div></div>
+    <div class="col-md-2"><div class="card p-3">Thời trang</div></div>
+    <div class="col-md-2"><div class="card p-3">Mẹ & bé</div></div>
+</div>
+
+<!-- SẢN PHẨM -->
+<h3 class="mt-5 mb-3 text-center">Sản phẩm nổi bật</h3>
+
+<div class="row">
+    @for (int i = 1; i <= 6; i++)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card p-3 text-center">
+                <img src="https://via.placeholder.com/150" class="img-fluid mb-2" />
+                <h5>Sản phẩm @i</h5>
+                <p class="text-danger fw-bold">500.000đ</p>
+                <button class="btn btn-primary">Mua ngay</button>
+            </div>
+        </div>
+    }
+</div>
