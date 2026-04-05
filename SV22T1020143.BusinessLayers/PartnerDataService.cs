@@ -256,9 +256,16 @@ public static class PartnerDataService
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password)) return false;
 
-        password = CryptHelper.HashMD5(password);
+        string hashedPassword = CryptHelper.HashMD5(password);
+        Console.WriteLine($"[DEBUG] ChangeCustomerPasswordAsync: email={email}, hashedPassword={hashedPassword}");
 
-        return await customerDB.ChangePasswordAsync(email, password);
+        var result = await customerDB.ChangePasswordAsync(email, hashedPassword);
+        Console.WriteLine($"[DEBUG] ChangeCustomerPasswordAsync result: {result}");
+        if (!result)
+        {
+            Console.WriteLine($"[DEBUG] ChangePasswordAsync failed for email: {email}");
+        }
+        return result;
     }
     public static async Task<bool> VerifyCustomerPasswordAsync(string email, string password)
     {

@@ -80,8 +80,18 @@
                 </ul>
 
                 <div>
-                    <a href="/Account/Login" class="btn btn-light btn-custom me-2">Đăng nhập</a>
-                    <a href="/Account/Register" class="btn btn-warning btn-custom">Đăng ký</a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="navbar-text text-white me-2">
+                            Xin chào, <strong>@displayName</strong>
+                        </span>
+                        <a href="/Account/Logout" class="btn btn-outline-light btn-custom">Đăng xuất</a>
+                    }
+                    else
+                    {
+                        <a href="/Account/Login" class="btn btn-light btn-custom me-2">Đăng nhập</a>
+                        <a href="/Account/Register" class="btn btn-warning btn-custom">Đăng ký</a>
+                    }
                 </div>
             </div>
         </div>

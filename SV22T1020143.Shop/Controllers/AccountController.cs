@@ -10,7 +10,7 @@ using SV22T1020143.Shop.Models;
 namespace SV22T1020143.Shop.Controllers
 {
     // CÁCH NÀY GIÚP HỆ THỐNG PHÂN BIỆT ĐƯỢC ĐÂY LÀ TRANG ACCOUNT CỦA SHOP
-    [Route("Shop/Account/[action]")]
+    [Route("Account/[action]")]
     public class AccountController : Controller
     {
         private const string CART_SESSION_KEY = "ShoppingCart";
@@ -59,7 +59,13 @@ namespace SV22T1020143.Shop.Controllers
             }
 
             // Đổi mật khẩu mặc định (AddCustomerAsync không set password)
-            await PartnerDataService.ChangeCustomerPasswordAsync(model.Email, model.Password);
+            // Sử dụng customer.Email thay vì model.Email để đảm bảo cùng email đã được dùng trong AddCustomerAsync
+            bool passwordChanged = await PartnerDataService.ChangeCustomerPasswordAsync(customer.Email, model.Password);
+            if (!passwordChanged)
+            {
+                ModelState.AddModelError("", "Đăng ký thất bại: Không thể cập nhật mật khẩu");
+                return View(model);
+            }
 
             TempData["SuccessMessage"] = "Đăng ký thành công! Vui lòng đăng nhập.";
             return RedirectToAction("Login");

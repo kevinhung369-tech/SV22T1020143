@@ -15,8 +15,8 @@ namespace SV22T1020143.DataLayers.SQLServer
         {
             using var connection = GetConnection();
 
-            string sql = @"INSERT INTO Customers(CustomerName, ContactName, Province, Address, Phone, Email)
-                           VALUES(@CustomerName,@ContactName,@Province,@Address,@Phone,@Email);
+            string sql = @"INSERT INTO Customers(CustomerName, ContactName, Province, Address, Phone, Email, IsLocked)
+                           VALUES(@CustomerName,@ContactName,@Province,@Address,@Phone,@Email,@IsLocked);
                            SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
             return await connection.ExecuteScalarAsync<int>(sql, data);
