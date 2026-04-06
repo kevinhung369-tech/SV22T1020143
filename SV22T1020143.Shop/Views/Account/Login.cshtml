@@ -3,46 +3,113 @@
     Layout = "_Layout";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</h4>
-            </div>
-            <div class="card-body">
-                @if (TempData["SuccessMessage"] != null)
-                {
-                    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-                }
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
 
-                @if (!string.IsNullOrEmpty(ViewBag.Error))
-                {
-                    <div class="alert alert-danger">@ViewBag.Error</div>
-                }
+    .login-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 
-                <form method="post" asp-action="Login">
-                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+    .login-card {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
 
-                    <div class="mb-3">
-                        <label>Email</label>
-                        <input type="email" name="username" class="form-control" placeholder="Nhập email" />
-                    </div>
+    .login-header {
+        background: linear-gradient(45deg, #007bff, #00c6ff);
+        color: white;
+        text-align: center;
+        padding: 20px;
+    }
 
-                    <div class="mb-3">
-                        <label class="form-label">Mật khẩu</label>
-                        <input type="password" name="password" class="form-control" required />
-                    </div>
+        .login-header h4 {
+            margin: 0;
+            font-weight: bold;
+        }
 
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-key"></i> Đăng nhập
-                    </button>
-                </form>
+    .login-body {
+        padding: 25px;
+        background: #fff;
+    }
 
-                <hr />
-                <div class="text-center">
-                    Chưa có tài khoản? <a asp-action="Register">Đăng ký ngay</a>
+    .form-control {
+        border-radius: 8px;
+    }
+
+    .btn-login {
+        border-radius: 8px;
+        background: #007bff;
+        color: white;
+        transition: 0.3s;
+    }
+
+        .btn-login:hover {
+            background: #0056d2;
+        }
+
+    .extra-links {
+        text-align: center;
+        margin-top: 15px;
+    }
+</style>
+
+<div class="login-container">
+    <div class="login-card">
+
+        ```
+        <div class="login-header">
+            <h4>🔐 Đăng nhập</h4>
+        </div>
+
+        <div class="login-body">
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success text-center">
+                    @TempData["SuccessMessage"]
                 </div>
+            }
+
+            @if (!string.IsNullOrEmpty(ViewBag.Error))
+            {
+                <div class="alert alert-danger text-center">
+                    @ViewBag.Error
+                </div>
+            }
+
+            <form method="post" asp-action="Login">
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                <div class="mb-3">
+                    <label>Email</label>
+                    <input type="email" name="username" class="form-control" placeholder="Nhập email" required />
+                </div>
+
+                <div class="mb-3">
+                    <label>Mật khẩu</label>
+                    <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu" required />
+                </div>
+
+                <button type="submit" class="btn btn-login w-100">
+                    <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+                </button>
+            </form>
+
+            <div class="extra-links">
+                Chưa có tài khoản?
+                <a asp-action="Register">Đăng ký ngay</a>
             </div>
+
         </div>
     </div>
+    ```
+
 </div>

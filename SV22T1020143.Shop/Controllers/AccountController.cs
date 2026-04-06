@@ -24,6 +24,7 @@ namespace SV22T1020143.Shop.Controllers
 
         [HttpPost]
         [AllowAnonymous]
+        //dùng để kiểm tra dữ liệu người dùng nhập từ form đăng ký có hợp lệ hay không 
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (!ModelState.IsValid)
@@ -50,7 +51,7 @@ namespace SV22T1020143.Shop.Controllers
                 Province = model.Province ?? "",
                 IsLocked = false
             };
-
+            //bước kiểm tra xem việc lưu khách hàng vào database có thành công hay không
             int customerId = await PartnerDataService.AddCustomerAsync(customer);
             if (customerId <= 0)
             {
@@ -81,6 +82,7 @@ namespace SV22T1020143.Shop.Controllers
 
         [HttpPost]
         [AllowAnonymous]
+        // kiểm tra người dùng đã nhập đủ thông tin đăng nhập hay chưa trước khi xử lý login.
         public async Task<IActionResult> Login(string userName, string password, string? returnUrl = null)
         {
             if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(password))
@@ -108,6 +110,7 @@ namespace SV22T1020143.Shop.Controllers
                 Photo = userAccount.Photo,
                 Roles = new List<string> { "customer" }
             };
+            // đăng nhập cho user (tạo session/cookie login).ghi nhớ
 
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
@@ -119,7 +122,7 @@ namespace SV22T1020143.Shop.Controllers
                 });
 
             // Chuyển giỏ hàng từ session sang database nếu cần
-            // TODO: Merge guest cart to user cart
+           
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);

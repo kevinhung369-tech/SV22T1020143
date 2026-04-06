@@ -1,45 +1,100 @@
-﻿@using SV22T1020143.Admin
+﻿
+@using SV22T1020143.Admin
 @{
     var userData = User.GetUserData();
-    string displayName = userData?.DisplayName ?? "Người dùng";
+    string displayName = userData?.DisplayName ?? "Tài khoản";
 }
-<nav class="navbar navbar-expand-lg shadow" style="background: linear-gradient(90deg, #00c6ff, #0072ff);">
-    <div class="container">
 
-        <!-- LOGO -->
-        <a class="navbar-brand fw-bold text-white" href="/ShopHome">
-            Hùng Nguyễn
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <!-- Logo -->
+        <a class="navbar-brand" asp-controller="ShopHome" asp-action="Index">
+            <i class="bi bi-shop"></i> Hùng Shop
         </a>
 
-        <!-- MENU -->
-        <div class="collapse navbar-collapse">
-            <ul class="navbar-nav me-auto">
+        <!-- Toggle mobile -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Menu -->
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
                 <li class="nav-item">
-                    <a class="nav-link text-white" href="/ShopHome">Trang chủ</a>
+                    <a class="nav-link" asp-controller="ShopHome" asp-action="Index">
+                        Trang chủ
+                    </a>
                 </li>
+
                 <li class="nav-item">
-                    <a class="nav-link text-white" href="/Product">Sản phẩm</a>
+                    <a class="nav-link" asp-controller="Product" asp-action="Index">
+                        Sản phẩm
+                    </a>
                 </li>
+
                 <li class="nav-item">
-                    <a class="nav-link text-white" href="/Cart">Giỏ hàng</a>
+                    <a class="nav-link" asp-controller="Cart" asp-action="Index">
+                        Giỏ hàng
+                    </a>
                 </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Order" asp-action="Index">
+                        Đơn hàng
+                    </a>
+                </li>
+
             </ul>
 
-            <!-- BUTTON -->
-            <div>
-                @if (User.Identity?.IsAuthenticated == true)
+            <!-- Right -->
+            <ul class="navbar-nav">
+                @if (userData != null)
                 {
-                    <span class="navbar-text text-white me-2">
-                        Xin chào, <strong>@displayName</strong>
-                    </span>
-                    <a class="btn btn-outline-light me-2" href="/Account/Logout">Đăng xuất</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> @displayName
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                    Hồ sơ
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">
+                                    Đổi mật khẩu
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" asp-controller="Order" asp-action="Index">
+                                    Đơn hàng
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">
+                                    Đăng xuất
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
                 }
                 else
                 {
-                    <a class="btn btn-light me-2" href="/Account/Login">Đăng nhập</a>
-                    <a class="btn btn-warning" href="/Account/Register">Đăng ký</a>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="Login">
+                            Đăng nhập
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="Register">
+                            Đăng ký
+                        </a>
+                    </li>
                 }
-            </div>
+            </ul>
         </div>
     </div>
 </nav>
+```

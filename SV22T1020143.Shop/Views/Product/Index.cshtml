@@ -1,7 +1,50 @@
 ﻿@model SV22T1020143.Shop.Models.ProductSearchViewModel
+
 @{
-    ViewData["Title"] = "Sản phẩm";
+ViewData["Title"] = "Sản phẩm";
 }
+
+<style>
+    .product-card {
+        border-radius: 12px;
+        overflow: hidden;
+        transition: 0.3s;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .product-card img {
+        height: 220px;
+        object-fit: cover;
+    }
+
+    .price {
+        color: #e74c3c;
+        font-weight: bold;
+        font-size: 18px;
+    }
+
+    .card-title {
+        font-size: 16px;
+        font-weight: 600;
+        height: 40px;
+        overflow: hidden;
+    }
+
+    .card-text {
+        font-size: 13px;
+        height: 40px;
+        overflow: hidden;
+    }
+
+    .add-to-cart {
+        border-radius: 20px;
+        padding: 5px 12px;
+    }
+</style>
 
 <div class="row">
     <!-- Sidebar Filter -->
@@ -25,133 +68,129 @@
                         </select>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Khoảng giá</label>
-                        <div class="input-group mb-2">
-                            <span class="input-group-text">Từ</span>
-                            <input type="number" name="minPrice" class="form-control" value="@Model.SearchInput.MinPrice" />
-                        </div>
-                        <div class="input-group">
-                            <span class="input-group-text">Đến</span>
-                            <input type="number" name="maxPrice" class="form-control" value="@Model.SearchInput.MaxPrice" />
-                        </div>
+```
+                <div class="mb-3">
+                    <label class="form-label">Khoảng giá</label>
+                    <div class="input-group mb-2">
+                        <span class="input-group-text">Từ</span>
+                        <input type="number" name="minPrice" class="form-control" value="@Model.SearchInput.MinPrice" />
                     </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Tìm kiếm</label>
-                        <input type="text" name="searchValue" class="form-control" value="@Model.SearchInput.SearchValue" placeholder="Nhập tên sản phẩm..." />
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-search"></i> Lọc sản phẩm
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Product List -->
-    <div class="col-md-9">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4>Sản phẩm (@Model.SearchResult.RowCount)</h4>
-            <div class="dropdown">
-                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                    Sắp xếp
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="#">Mới nhất</a></li>
-                    <li><a class="dropdown-item" href="#">Giá thấp đến cao</a></li>
-                    <li><a class="dropdown-item" href="#">Giá cao đến thấp</a></li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="row">
-            @foreach (var product in Model.SearchResult.DataItems)
-            {
-                <div class="col-md-4 col-sm-6 mb-4">
-                    <div class="card h-100 product-card">
-                        <img src="~/images/products/@product.Photo" class="card-img-top" alt="@product.ProductName">
-                        <div class="card-body">
-                            <h5 class="card-title">@product.ProductName</h5>
-                            <p class="card-text text-muted">@(product.ProductDescription?.Length > 60 ? product.ProductDescription.Substring(0, 60) + "..." : product.ProductDescription)</p>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="price">@product.Price.ToString("#,##0") đ</span>
-                                <button class="btn btn-sm btn-primary add-to-cart" data-product-id="@product.ProductID">
-                                    <i class="bi bi-cart-plus"></i> Mua
-                                </button>
-                            </div>
-                        </div>
-                        <div class="card-footer bg-white border-0">
-                            <a href="@Url.Action("Detail", new { id = product.ProductID })" class="stretched-link"></a>
-                        </div>
+                    <div class="input-group">
+                        <span class="input-group-text">Đến</span>
+                        <input type="number" name="maxPrice" class="form-control" value="@Model.SearchInput.MaxPrice" />
                     </div>
                 </div>
-            }
+
+                <div class="mb-3">
+                    <label class="form-label">Tìm kiếm</label>
+                    <input type="text" name="searchValue" class="form-control" value="@Model.SearchInput.SearchValue" placeholder="Nhập tên sản phẩm..." />
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Lọc sản phẩm
+                </button>
+            </form>
         </div>
-
-        @if (Model.SearchResult.DataItems.Count == 0)
-        {
-            <div class="alert alert-info text-center">
-                <i class="bi bi-info-circle"></i> Không tìm thấy sản phẩm nào.
-            </div>
-        }
-
-        <!-- Pagination -->
-        @if (Model.SearchResult.PageCount > 1)
-        {
-            <nav>
-                <ul class="pagination justify-content-center">
-                    @for (int i = 1; i <= Model.SearchResult.PageCount; i++)
-                    {
-                        <li class="page-item @(i == Model.SearchResult.Page ? "active" : "")">
-                            <a class="page-link" href="@Url.Action("Index", new { 
-                                page = i, 
-                                categoryId = Model.SearchInput.CategoryID,
-                                minPrice = Model.SearchInput.MinPrice,
-                                maxPrice = Model.SearchInput.MaxPrice,
-                                searchValue = Model.SearchInput.SearchValue
-                            })">@i</a>
-                        </li>
-                    }
-                </ul>
-            </nav>
-        }
     </div>
 </div>
 
-@section Scripts {
-    <script>
-        $('.add-to-cart').click(function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            var productId = $(this).data('product-id');
-            
-            $.post('@Url.Action("AddToCart", "Cart")', { productId: productId, quantity: 1 })
-                .done(function(response) {
-                    if (response.success) {
-                        $('#cartCount').text(response.cartCount);
-                        showToast('Đã thêm vào giỏ hàng', 'success');
-                    } else {
-                        showToast(response.message, 'danger');
-                    }
-                })
-                .fail(function() {
-                    showToast('Có lỗi xảy ra, vui lòng thử lại', 'danger');
-                });
-        });
+<!-- Product List -->
+<div class="col-md-9">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Sản phẩm (@Model.SearchResult.RowCount)</h4>
+    </div>
 
-        function showToast(message, type) {
-            var toastHtml = `<div class="toast align-items-center text-bg-${type} border-0 position-fixed bottom-0 end-0 m-3" role="alert" style="z-index: 9999">
-                <div class="d-flex">
-                    <div class="toast-body">${message}</div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    <div class="row">
+        @foreach (var product in Model.SearchResult.DataItems)
+        {
+            <div class="col-md-4 col-sm-6 mb-4">
+                <div class="card product-card h-100 shadow-sm border-0">
+
+                    <div class="position-relative">
+                        <img src="~/images/products/@product.Photo" class="card-img-top">
+
+                        <span class="badge bg-danger position-absolute top-0 start-0 m-2">
+                            HOT
+                        </span>
+                    </div>
+
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="card-title">@product.ProductName</h6>
+
+                        <p class="card-text text-muted">
+                            @(product.ProductDescription?.Length > 50
+                                ? product.ProductDescription.Substring(0, 50) + "..."
+                                : product.ProductDescription)
+                        </p>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <span class="price">
+                                @product.Price.ToString("#,##0") đ
+                            </span>
+
+                            <button class="btn btn-sm btn-outline-danger add-to-cart"
+                                    data-product-id="@product.ProductID">
+                                <i class="bi bi-cart-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <a href="@Url.Action("Detail", new { id = product.ProductID })" class="stretched-link"></a>
                 </div>
-            </div>`;
-            $('body').append(toastHtml);
-            var toast = new bootstrap.Toast($('.toast').last());
-            toast.show();
-            setTimeout(function() { $('.toast').last().remove(); }, 3000);
+            </div>
         }
-    </script>
+    </div>
+
+    @if (Model.SearchResult.DataItems.Count == 0)
+    {
+        <div class="alert alert-info text-center">
+            Không tìm thấy sản phẩm nào.
+        </div>
+    }
+
+    <!-- Pagination -->
+    @if (Model.SearchResult.PageCount > 1)
+    {
+        <nav>
+            <ul class="pagination justify-content-center">
+                @for (int i = 1; i <= Model.SearchResult.PageCount; i++)
+                {
+                    <li class="page-item @(i == Model.SearchResult.Page ? "active" : "")">
+                        <a class="page-link" href="@Url.Action("Index", new {
+                            page = i,
+                            categoryId = Model.SearchInput.CategoryID,
+                            minPrice = Model.SearchInput.MinPrice,
+                            maxPrice = Model.SearchInput.MaxPrice,
+                            searchValue = Model.SearchInput.SearchValue
+                        })">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>
+```
+
+</div>
+
+@section Scripts {
+
+<script>
+    $('.add-to-cart').click(function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        var productId = $(this).data('product-id');
+
+        $.post('@Url.Action("AddToCart", "Cart")',
+            { productId: productId, quantity: 1 })
+            .done(function (res) {
+                alert("Đã thêm vào giỏ hàng");
+            })
+            .fail(function () {
+                alert("Lỗi!");
+            });
+    });
+</script>
+
 }

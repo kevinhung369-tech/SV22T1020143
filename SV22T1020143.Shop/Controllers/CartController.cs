@@ -1,17 +1,29 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SV22T1020143.Admin;
 using SV22T1020143.BusinessLayers;
-using SV22T1020143.Models.Sales; // Đảm bảo có namespace này nếu OrderDetailViewInfo nằm ở đây
+using SV22T1020143.Models.Sales;
 using SV22T1020143.Shop.Models;
 using System.Text.Json;
 
-namespace SV22T1020143.Shop.Controllers // ĐÃ SỬA TỪ .Models THÀNH .Controllers
+namespace SV22T1020143.Shop.Controllers
 {
+    /// <summary>
+    /// Controller quản lý giỏ hàng và xử lý đặt hàng
+    /// Bao gồm: thêm, sửa, xóa sản phẩm và thanh toán
+    /// </summary>
     public class CartController : Controller
     {
+        /// <summary>
+        /// Key dùng để lưu giỏ hàng trong Session
+        /// </summary>
         private const string CART_SESSION_KEY = "ShoppingCart";
 
+        /// <summary>
+        /// Lấy danh sách sản phẩm trong giỏ hàng từ Session
+        /// Nếu chưa có dữ liệu thì trả về danh sách rỗng
+        /// </summary>
         private List<CartItem> GetCartFromSession()
         {
             var cartJson = HttpContext.Session.GetString(CART_SESSION_KEY);
@@ -22,12 +34,18 @@ namespace SV22T1020143.Shop.Controllers // ĐÃ SỬA TỪ .Models THÀNH .Contr
             return JsonSerializer.Deserialize<List<CartItem>>(cartJson) ?? new List<CartItem>();
         }
 
+        /// <summary>
+        /// Lưu giỏ hàng vào Session dưới dạng JSON
+        /// </summary>
         private void SaveCartToSession(List<CartItem> cart)
         {
             var cartJson = JsonSerializer.Serialize(cart);
             HttpContext.Session.SetString(CART_SESSION_KEY, cartJson);
         }
 
+        /// <summary>
+        /// Hiển thị danh sách sản phẩm trong giỏ hàng
+        /// </summary>
         [HttpGet]
         public IActionResult Index()
         {
@@ -35,6 +53,10 @@ namespace SV22T1020143.Shop.Controllers // ĐÃ SỬA TỪ .Models THÀNH .Contr
             return View(cart);
         }
 
+        /// <summary>
+        /// Thêm sản phẩm vào giỏ hàng
+        /// Nếu sản phẩm đã tồn tại thì tăng số lượng
+        /// </summary>
         [HttpPost]
         public async Task<IActionResult> AddToCart(int productId, int quantity = 1)
         {
@@ -70,6 +92,10 @@ namespace SV22T1020143.Shop.Controllers // ĐÃ SỬA TỪ .Models THÀNH .Contr
             return Json(new { success = true, cartCount = cart.Sum(x => x.Quantity) });
         }
 
+        /// <summary>
+        /// Cập nhật số lượng sản phẩm trong giỏ hàng
+        /// Nếu số lượng <= 0 thì xóa sản phẩm
+        /// </summary>
         [HttpPost]
         public IActionResult UpdateCart(int productId, int quantity)
         {
@@ -85,22 +111,31 @@ namespace SV22T1020143.Shop.Controllers // ĐÃ SỬA TỪ .Models THÀNH .Contr
 
                 SaveCartToSession(cart);
             }
+
             return RedirectToAction("Index");
         }
 
+        /// <summary>
+        /// Xóa một sản phẩm khỏi giỏ hàng
+        /// </summary>
         [HttpPost]
         public IActionResult RemoveFromCart(int productId)
         {
             var cart = GetCartFromSession();
             var item = cart.FirstOrDefault(x => x.ProductID == productId);
+
             if (item != null)
             {
                 cart.Remove(item);
                 SaveCartToSession(cart);
             }
+
             return RedirectToAction("Index");
         }
 
+        /// <summary>
+        /// Xóa toàn bộ giỏ hàng khỏi Session
+        /// </summary>
         [HttpPost]
         public IActionResult ClearCart()
         {
@@ -108,15 +143,26 @@ namespace SV22T1020143.Shop.Controllers // ĐÃ SỬA TỪ .Models THÀNH .Contr
             return RedirectToAction("Index");
         }
 
+        /// <summary>
+        /// Hiển thị trang thanh toán (yêu cầu đăng nhập)
+        /// Nếu giỏ hàng rỗng thì chuyển về trang giỏ hàng
+        /// </summary>
         [Authorize]
         [HttpGet]
         public IActionResult Checkout()
         {
             var cart = GetCartFromSession();
             if (cart.Count == 0) return RedirectToAction("Index");
+
             return View(cart);
         }
 
+        /// <summary>
+        /// Xử lý đặt hàng:
+        /// - Kiểm tra dữ liệu nhập
+        /// - Tạo đơn hàng trong database
+        /// - Xóa giỏ hàng nếu thành công
+        /// </summary>
         [Authorize]
         [HttpPost]
         public async Task<IActionResult> Checkout(string deliveryProvince, string deliveryAddress)
@@ -130,7 +176,6 @@ namespace SV22T1020143.Shop.Controllers // ĐÃ SỬA TỪ .Models THÀNH .Contr
                 return RedirectToAction("Checkout");
             }
 
-            // Lưu ý: Đảm bảo class UserData có thuộc tính UserId và extension GetUserData() hoạt động đúng
             var userData = User.GetUserData();
             int customerId = int.Parse(userData?.UserId ?? "0");
 
@@ -153,6 +198,9 @@ namespace SV22T1020143.Shop.Controllers // ĐÃ SỬA TỪ .Models THÀNH .Contr
             return RedirectToAction("Checkout");
         }
 
+        /// <summary>
+        /// Hiển thị trang đặt hàng thành công
+        /// </summary>
         [Authorize]
         [HttpGet]
         public IActionResult Success(int orderId)
@@ -162,3 +210,4 @@ namespace SV22T1020143.Shop.Controllers // ĐÃ SỬA TỪ .Models THÀNH .Contr
         }
     }
 }
+
