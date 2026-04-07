@@ -5,112 +5,214 @@
     int? currentStatus = ViewBag.CurrentStatus;
 }
 
-<div class="row">
-    <div class="col-md-3">
-        <div class="list-group">
-            <a href="@Url.Action("Profile", "Account")" class="list-group-item list-group-item-action">
-                <i class="bi bi-person"></i> Thông tin cá nhân
-            </a>
-            <a href="@Url.Action("ChangePassword", "Account")" class="list-group-item list-group-item-action">
-                <i class="bi bi-key"></i> Đổi mật khẩu
-            </a>
-            <a href="@Url.Action("Index", "Order")" class="list-group-item list-group-item-action active">
-                <i class="bi bi-receipt"></i> Đơn hàng của tôi
-            </a>
-        </div>
-    </div>
-    <div class="col-md-9">
-        <div class="card shadow-sm">
-            <div class="card-header bg-info text-white">
-                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Lịch sử đơn hàng</h5>
+<style>
+    /* Menu Sidebar */
+    .modern-sidebar .nav-link {
+        color: #495057;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+        padding: 12px 16px;
+        margin-bottom: 5px;
+    }
+    .modern-sidebar .nav-link:hover {
+        background-color: #f8f9fa;
+        color: #0d6efd;
+        transform: translateX(5px);
+    }
+    .modern-sidebar .nav-link.active {
+        background-color: #e7f1ff;
+        color: #0d6efd;
+        font-weight: 600;
+    }
+
+    /* Nút lọc trạng thái */
+    .status-filter .btn {
+        border-radius: 50px;
+        font-weight: 500;
+        padding: 8px 20px;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+        background: #f1f3f5;
+        color: #6c757d;
+    }
+    .status-filter .btn:hover {
+        background: #e9ecef;
+        border-color: #dee2e6;
+    }
+    .status-filter .btn.active {
+        background: #0d6efd;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+    }
+
+    /* Bảng dữ liệu */
+    .card-custom {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+    }
+    .table-custom th {
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+        color: #858c93;
+        border-bottom: 2px solid #f1f3f5;
+        padding-bottom: 15px;
+    }
+    .table-custom td {
+        vertical-align: middle;
+        padding: 15px 10px;
+        color: #333;
+    }
+    .table-custom tbody tr {
+        transition: all 0.2s ease;
+        border-bottom: 1px solid #f8f9fa;
+    }
+    .table-custom tbody tr:hover {
+        background-color: #fafbfc;
+    }
+
+    /* Nút phân trang */
+    .pagination .page-link { border-radius: 8px; margin: 0 3px; border: none; color: #495057; }
+    .pagination .page-item.active .page-link { background-color: #0d6efd; color: white; box-shadow: 0 3px 8px rgba(13, 110, 253, 0.3); }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="row gap-4 gap-md-0">
+
+        <div class="col-md-3">
+            <div class="card card-custom p-3">
+                <nav class="nav flex-column modern-sidebar">
+                    <a href="@Url.Action("Profile", "Account")" class="nav-link">
+                        <i class="bi bi-person me-2 fs-5"></i> Thông tin cá nhân
+                    </a>
+                    <a href="@Url.Action("ChangePassword", "Account")" class="nav-link">
+                        <i class="bi bi-key me-2 fs-5"></i> Đổi mật khẩu
+                    </a>
+                    <a href="@Url.Action("Index", "Order")" class="nav-link active">
+                        <i class="bi bi-receipt me-2 fs-5"></i> Đơn hàng của tôi
+                    </a>
+                </nav>
             </div>
-            <div class="card-body">
-                <div class="btn-group mb-3">
-                    <a href="@Url.Action("Index", new { status = (int?)null })" class="btn btn-outline-secondary @(currentStatus == null ? "active" : "")">Tất cả</a>
-                    <a href="@Url.Action("Index", new { status = 1 })" class="btn btn-outline-secondary @(currentStatus == 1 ? "active" : "")">Chờ duyệt</a>
-                    <a href="@Url.Action("Index", new { status = 2 })" class="btn btn-outline-secondary @(currentStatus == 2 ? "active" : "")">Đã duyệt</a>
-                    <a href="@Url.Action("Index", new { status = 3 })" class="btn btn-outline-secondary @(currentStatus == 3 ? "active" : "")">Đang giao</a>
-                    <a href="@Url.Action("Index", new { status = 4 })" class="btn btn-outline-secondary @(currentStatus == 4 ? "active" : "")">Hoàn tất</a>
-                    <a href="@Url.Action("Index", new { status = -1 })" class="btn btn-outline-secondary @(currentStatus == -1 ? "active" : "")">Đã hủy</a>
-                </div>
+        </div>
 
-                @if (Model.DataItems.Count == 0)
-                {
-                    <div class="alert alert-info text-center">
-                        <i class="bi bi-inbox"></i> Bạn chưa có đơn hàng nào.
-                    </div>
-                }
-                else
-                {
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Mã đơn</th>
-                                    <th>Ngày đặt</th>
-                                    <th>Ngày duyệt</th>
-                                    <th>Tổng tiền</th>
-                                    <th>Trạng thái</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var order in Model.DataItems)
-                                {
-                                    <tr>
-                                        <td>#@order.OrderID</td>
-                                        <td>@order.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
-                                        <td>@(order.AcceptTime?.ToString("dd/MM/yyyy HH:mm") ?? "--")</td>
-                                        <td class="text-end fw-bold">@order.TotalPrice.ToString("#,##0") đ</td>
-                                        <td>
-                                            @switch (order.Status)
-                                            {
-                                                case OrderStatusEnum.New:
-                                                    <span class="badge bg-warning text-dark">Chờ duyệt</span>
-                                                    break;
-                                                case OrderStatusEnum.Accepted:
-                                                    <span class="badge bg-primary">Đã duyệt</span>
-                                                    break;
-                                                case OrderStatusEnum.Shipping:
-                                                    <span class="badge bg-info">Đang giao</span>
-                                                    break;
-                                                case OrderStatusEnum.Completed:
-                                                    <span class="badge bg-success">Hoàn tất</span>
-                                                    break;
-                                                case OrderStatusEnum.Cancelled:
-                                                    <span class="badge bg-secondary">Đã hủy</span>
-                                                    break;
-                                                case OrderStatusEnum.Rejected:
-                                                    <span class="badge bg-danger">Bị từ chối</span>
-                                                    break;
-                                            }
-                                        </td>
-                                        <td>
-                                            <a href="@Url.Action("Detail", new { id = order.OrderID })" class="btn btn-sm btn-primary">
-                                                <i class="bi bi-eye"></i> Chi tiết
-                                            </a>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+        <div class="col-md-9">
+            <div class="card card-custom">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                        <h4 class="fw-bold mb-0" style="color: #2b3445;">
+                            <i class="bi bi-bag-check text-primary me-2"></i> Lịch sử đơn hàng
+                        </h4>
                     </div>
 
-                    <!-- Pagination -->
-                    @if (Model.PageCount > 1)
+                    <div class="status-filter d-flex flex-wrap gap-2 mb-4">
+                        <a href="@Url.Action("Index", new { status = (int?)null })" class="btn @(currentStatus == null ? "active" : "")">Tất cả</a>
+                        <a href="@Url.Action("Index", new { status = 1 })" class="btn @(currentStatus == 1 ? "active" : "")">Chờ duyệt</a>
+                        <a href="@Url.Action("Index", new { status = 2 })" class="btn @(currentStatus == 2 ? "active" : "")">Đã duyệt</a>
+                        <a href="@Url.Action("Index", new { status = 3 })" class="btn @(currentStatus == 3 ? "active" : "")">Đang giao</a>
+                        <a href="@Url.Action("Index", new { status = 4 })" class="btn @(currentStatus == 4 ? "active" : "")">Hoàn tất</a>
+                        <a href="@Url.Action("Index", new { status = -1 })" class="btn @(currentStatus == -1 ? "active" : "")">Đã hủy</a>
+                    </div>
+
+                    @if (Model.DataItems.Count == 0)
                     {
-                        <nav>
-                            <ul class="pagination justify-content-center">
-                                @for (int i = 1; i <= Model.PageCount; i++)
-                                {
-                                    <li class="page-item @(i == Model.Page ? "active" : "")">
-                                        <a class="page-link" href="@Url.Action("Index", new { page = i, status = currentStatus })">@i</a>
-                                    </li>
-                                }
-                            </ul>
-                        </nav>
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+                            <h5 class="mt-3 text-muted">Bạn chưa có đơn hàng nào</h5>
+                            <p class="text-secondary">Hãy tiếp tục mua sắm để lấp đầy danh sách này nhé!</p>
+                            <a href="/" class="btn btn-primary rounded-pill px-4 mt-2">Tiếp tục mua sắm</a>
+                        </div>
                     }
-                }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-borderless table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>Mã đơn</th>
+                                        <th>Ngày đặt</th>
+                                        <th>Ngày duyệt</th>
+                                        <th class="text-end">Tổng tiền</th>
+                                        <th class="text-center">Trạng thái</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in Model.DataItems)
+                                    {
+                                        <tr>
+                                            <td class="fw-bold text-primary">#@order.OrderID</td>
+                                            <td>
+                                                <div class="d-flex flex-column">
+                                                    <span class="text-dark">@order.OrderTime.ToString("dd/MM/yyyy")</span>
+                                                    <small class="text-muted">@order.OrderTime.ToString("HH:mm")</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @if (order.AcceptTime != null)
+                                                {
+                                                    <div class="d-flex flex-column">
+                                                        <span class="text-dark">@order.AcceptTime?.ToString("dd/MM/yyyy")</span>
+                                                        <small class="text-muted">@order.AcceptTime?.ToString("HH:mm")</small>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">--</span>
+                                                }
+                                            </td>
+                                            <td class="text-end fw-bold text-danger">@order.TotalPrice.ToString("#,##0") đ</td>
+                                            <td class="text-center">
+                                                @switch (order.Status)
+                                                {
+                                                    case OrderStatusEnum.New:
+                                                        <span class="badge rounded-pill bg-warning text-dark px-3 py-2 fw-normal"><i class="bi bi-hourglass-split me-1"></i> Chờ duyệt</span>
+                                                        break;
+                                                    case OrderStatusEnum.Accepted:
+                                                        <span class="badge rounded-pill bg-primary px-3 py-2 fw-normal"><i class="bi bi-check-circle me-1"></i> Đã duyệt</span>
+                                                        break;
+                                                    case OrderStatusEnum.Shipping:
+                                                        <span class="badge rounded-pill bg-info px-3 py-2 fw-normal"><i class="bi bi-truck me-1"></i> Đang giao</span>
+                                                        break;
+                                                    case OrderStatusEnum.Completed:
+                                                        <span class="badge rounded-pill bg-success px-3 py-2 fw-normal"><i class="bi bi-check2-all me-1"></i> Hoàn tất</span>
+                                                        break;
+                                                    case OrderStatusEnum.Cancelled:
+                                                        <span class="badge rounded-pill bg-secondary px-3 py-2 fw-normal"><i class="bi bi-x-circle me-1"></i> Đã hủy</span>
+                                                        break;
+                                                    case OrderStatusEnum.Rejected:
+                                                        <span class="badge rounded-pill bg-danger px-3 py-2 fw-normal"><i class="bi bi-shield-x me-1"></i> Từ chối</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td class="text-end">
+                                                <a href="@Url.Action("Detail", new { id = order.OrderID })" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                                    Chi tiết <i class="bi bi-arrow-right ms-1"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        @if (Model.PageCount > 1)
+                        {
+                            <nav class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    @for (int i = 1; i <= Model.PageCount; i++)
+                                    {
+                                        <li class="page-item @(i == Model.Page ? "active" : "")">
+                                            <a class="page-link shadow-sm" href="@Url.Action("Index", new { page = i, status = currentStatus })">@i</a>
+                                        </li>
+                                    }
+                                </ul>
+                            </nav>
+                        }
+                    }
+                </div>
             </div>
         </div>
     </div>

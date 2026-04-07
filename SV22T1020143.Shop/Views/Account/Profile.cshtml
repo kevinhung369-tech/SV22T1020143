@@ -4,72 +4,154 @@
     ViewData["Title"] = "Thông tin cá nhân";
 }
 
-<div class="row">
-    <div class="col-md-3">
-        <div class="list-group">
-            <a href="@Url.Action("Profile")" class="list-group-item list-group-item-action active">
-                <i class="bi bi-person"></i> Thông tin cá nhân
-            </a>
-            <a href="@Url.Action("ChangePassword")" class="list-group-item list-group-item-action">
-                <i class="bi bi-key"></i> Đổi mật khẩu
-            </a>
-            <a href="@Url.Action("Index", "Order")" class="list-group-item list-group-item-action">
-                <i class="bi bi-receipt"></i> Đơn hàng của tôi
-            </a>
-        </div>
-    </div>
-    <div class="col-md-9">
-        <div class="card shadow-sm">
-            <div class="card-header bg-info text-white">
-                <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Thông tin cá nhân</h5>
+<style>
+    /* Style cho Sidebar Menu */
+    .profile-sidebar .list-group-item {
+        border: none;
+        padding: 1rem 1.25rem;
+        margin-bottom: 0.5rem;
+        border-radius: 0.5rem !important;
+        transition: all 0.2s ease-in-out;
+        color: #495057;
+        font-weight: 500;
+        background-color: transparent;
+    }
+
+        .profile-sidebar .list-group-item:hover {
+            background-color: #f8f9fa;
+            transform: translateX(4px);
+        }
+
+        .profile-sidebar .list-group-item.active {
+            background-color: #f0f7ff;
+            color: #0d6efd;
+            border-left: 4px solid #0d6efd;
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+
+        .profile-sidebar .list-group-item i {
+            margin-right: 12px;
+            font-size: 1.1rem;
+            vertical-align: text-bottom;
+        }
+
+    /* Style cho Card & Form */
+    .custom-card {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.05);
+    }
+
+    .custom-input {
+        border-radius: 0.5rem;
+        padding: 0.6rem 1rem;
+        border: 1px solid #dee2e6;
+        background-color: #fcfcfc;
+    }
+
+        .custom-input:focus {
+            background-color: #fff;
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.9rem;
+        margin-bottom: 0.4rem;
+    }
+</style>
+
+<div class="container py-3">
+    <div class="row">
+        <div class="col-md-4 col-lg-3 mb-4">
+            <div class="list-group profile-sidebar pe-lg-3">
+                <a href="@Url.Action("Profile")" class="list-group-item list-group-item-action active">
+                    <i class="bi bi-person-circle"></i> Thông tin cá nhân
+                </a>
+                <a href="@Url.Action("ChangePassword")" class="list-group-item list-group-item-action">
+                    <i class="bi bi-shield-lock"></i> Đổi mật khẩu
+                </a>
+                <a href="@Url.Action("Index", "Order")" class="list-group-item list-group-item-action">
+                    <i class="bi bi-bag-check"></i> Đơn hàng của tôi
+                </a>
             </div>
-            <div class="card-body">
-                @if (TempData["SuccessMessage"] != null)
-                {
-                    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-                }
+        </div>
 
-                <form method="post" asp-action="Profile">
-                    <input type="hidden" asp-for="CustomerID" />
+        <div class="col-md-8 col-lg-9">
+            <div class="card custom-card">
+                <div class="card-body p-4 p-md-5">
 
-                    <div class="mb-3">
-                        <label asp-for="CustomerName" class="form-label"></label>
-                        <input asp-for="CustomerName" class="form-control" />
-                        <span asp-validation-for="CustomerName" class="text-danger"></span>
+                    <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3">
+                            <i class="bi bi-person-vcard text-primary fs-4"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-1 fw-bold text-dark">Hồ sơ cá nhân</h4>
+                            <p class="text-muted mb-0 small">Quản lý thông tin liên hệ và địa chỉ của bạn</p>
+                        </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" type="email" />
-                        <span asp-validation-for="Email" class="text-danger"></span>
-                    </div>
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
 
-                    <div class="mb-3">
-                        <label asp-for="ContactName" class="form-label"></label>
-                        <input asp-for="ContactName" class="form-control" />
-                    </div>
+                    <form method="post" asp-action="Profile">
+                        <input type="hidden" asp-for="CustomerID" />
 
-                    <div class="mb-3">
-                        <label asp-for="Phone" class="form-label"></label>
-                        <input asp-for="Phone" class="form-control" />
-                    </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CustomerName" class="form-label"></label>
+                                <input asp-for="CustomerName" class="form-control custom-input" placeholder="Nhập họ và tên..." />
+                                <span asp-validation-for="CustomerName" class="text-danger small mt-1 d-block"></span>
+                            </div>
 
-                    <div class="mb-3">
-                        <label asp-for="Address" class="form-label"></label>
-                        <textarea asp-for="Address" class="form-control" rows="2"></textarea>
-                    </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ContactName" class="form-label"></label>
+                                <input asp-for="ContactName" class="form-control custom-input" placeholder="Tên dùng để giao dịch..." />
+                            </div>
+                        </div>
 
-                    <div class="mb-3">
-                        <label asp-for="Province" class="form-label"></label>
-                        <select asp-for="Province" class="form-select" asp-items="await SelectListHelper.Provinces()">
-                            <option value="">-- Chọn tỉnh/thành phố --</option>
-                        </select>
-                    </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control custom-input" type="email" placeholder="Ví dụ: email@domain.com" />
+                                <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                            </div>
 
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i> Cập nhật
-                    </button>
-                </form>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Phone" class="form-label"></label>
+                                <input asp-for="Phone" class="form-control custom-input" placeholder="Nhập số điện thoại..." />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Province" class="form-label"></label>
+                            <select asp-for="Province" class="form-select custom-input" asp-items="await SelectListHelper.Provinces()">
+                                <option value="">-- Chọn tỉnh/thành phố --</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Address" class="form-label"></label>
+                            <textarea asp-for="Address" class="form-control custom-input" rows="3" placeholder="Nhập chi tiết số nhà, tên đường, phường/xã..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-end pt-2 border-top mt-4 pt-4">
+                            <button type="submit" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold shadow-sm">
+                                <i class="bi bi-floppy me-1"></i> Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
             </div>
         </div>
     </div>

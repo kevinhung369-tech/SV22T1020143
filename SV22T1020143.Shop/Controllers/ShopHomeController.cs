@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using SV22T1020143.BusinessLayers;
 using SV22T1020143.Models.Catalog;
@@ -8,19 +7,17 @@ namespace SV22T1020143.Shop.Controllers
 {
     /// <summary>
     /// Controller xử lý trang chủ của Shop
-    /// Bao gồm: hiển thị sản phẩm nổi bật, danh mục và tìm kiếm
     /// </summary>
     public class ShopHomeController : Controller
     {
         /// <summary>
-        /// Hiển thị trang chủ
-        /// Bao gồm danh sách sản phẩm nổi bật và danh mục
+        /// Hiển thị trang chủ: Lấy cả Danh mục và Sản phẩm nổi bật
         /// </summary>
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            // Tạo điều kiện lấy sản phẩm nổi bật
-            var input = new ProductSearchInput
+            // 1. Lấy danh sách sản phẩm nổi bật (Lấy 8 cái để hiện lên lưới)
+            var productInput = new ProductSearchInput
             {
                 Page = 1,
                 PageSize = 8,
@@ -30,58 +27,47 @@ namespace SV22T1020143.Shop.Controllers
                 MinPrice = null,
                 MaxPrice = null
             };
+            var featuredProducts = await CatalogDataService.ListProductsAsync(productInput);
 
-            // Lấy danh sách sản phẩm nổi bật
-            var featuredProducts = await CatalogDataService.ListProductsAsync(input);
-
-            // Lấy danh sách danh mục
+            // 2. Lấy danh sách danh mục (Để hiển thị các ô icon như Laptop, Điện thoại...)
             var catInput = new PaginationSearchInput
             {
                 Page = 1,
-                PageSize = 100,
+                PageSize = 20, // Lấy khoảng 20 danh mục đầu tiên
                 SearchValue = ""
             };
-
             var categories = await CatalogDataService.ListCategoriesAsync(catInput);
 
-            // Truyền dữ liệu sang View bằng ViewBag
+            // 3. Truyền danh sách danh mục qua ViewBag để dùng trong vòng lặp icon
             ViewBag.Categories = categories?.DataItems ?? new List<Category>();
-            ViewBag.FeaturedProducts = featuredProducts?.DataItems ?? new List<Product>();
 
-            // Trả về View trang chủ
-            return View("~/Views/ShopHome/Index.cshtml");
+            // 4. Trả về View cùng với Model là danh sách sản phẩm
+            // Sử dụng đường dẫn cụ thể để đảm bảo ăn đúng file Index trong ShopHome
+            return View("~/Views/ShopHome/Index.cshtml", featuredProducts?.DataItems ?? new List<Product>());
         }
 
         /// <summary>
-        /// Hiển thị danh sách tất cả danh mục sản phẩm
+        /// Hiển thị danh sách danh mục sản phẩm
         /// </summary>
-        /// <param name="id">Mã danh mục (không bắt buộc)</param>
         [HttpGet]
-        public async Task<IActionResult> Categories(int? id)
+        public async Task<IActionResult> Categories()
         {
-            // Lấy danh sách danh mục
             var input = new PaginationSearchInput
             {
                 Page = 1,
                 PageSize = 100,
                 SearchValue = ""
             };
-
             var categories = await CatalogDataService.ListCategoriesAsync(input);
-
-            // Trả về View danh sách danh mục
             return View(categories?.DataItems ?? new List<Category>());
         }
 
         /// <summary>
         /// Tìm kiếm sản phẩm theo từ khóa
         /// </summary>
-        /// <param name="keyword">Từ khóa tìm kiếm</param>
-        /// <param name="page">Trang hiện tại</param>
         [HttpGet]
         public async Task<IActionResult> Search(string keyword, int page = 1)
         {
-            // Tạo điều kiện tìm kiếm sản phẩm
             var input = new ProductSearchInput
             {
                 Page = page,
@@ -93,14 +79,10 @@ namespace SV22T1020143.Shop.Controllers
                 MaxPrice = null
             };
 
-            // Lấy danh sách sản phẩm theo từ khóa
             var products = await CatalogDataService.ListProductsAsync(input);
-
-            // Truyền từ khóa sang View
             ViewBag.Keyword = keyword;
 
-            // Trả về kết quả tìm kiếm
-            return View(products ?? new PagedResult<Product>());
+            return View(products); // Trả về PagedResult để làm phân trang nếu cần
         }
     }
 }

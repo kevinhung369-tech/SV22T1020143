@@ -1,196 +1,283 @@
 ﻿@model SV22T1020143.Shop.Models.ProductSearchViewModel
 
 @{
-ViewData["Title"] = "Sản phẩm";
+    ViewData["Title"] = "Sản phẩm";
 }
 
 <style>
-    .product-card {
+    /* Tổng quan */
+    body {
+        background-color: #f8f9fa;
+    }
+
+    /* Bộ lọc Sidebar */
+    .filter-card {
         border-radius: 12px;
-        overflow: hidden;
-        transition: 0.3s;
+        border: none;
+        background: #fff;
     }
-
-    .product-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    .filter-card .card-header {
+        background-color: transparent;
+        border-bottom: 2px solid #f1f1f1;
+        padding: 1.25rem 1.25rem 0.75rem;
     }
-
-    .product-card img {
-        height: 220px;
-        object-fit: cover;
-    }
-
-    .price {
-        color: #e74c3c;
-        font-weight: bold;
-        font-size: 18px;
-    }
-
-    .card-title {
-        font-size: 16px;
+    .filter-label {
         font-weight: 600;
-        height: 40px;
-        overflow: hidden;
+        color: #495057;
+        font-size: 0.9rem;
+    }
+    .filter-input {
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+    }
+    .filter-input:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
     }
 
-    .card-text {
-        font-size: 13px;
-        height: 40px;
+    /* Thẻ Sản phẩm */
+    .product-card {
+        border-radius: 16px;
         overflow: hidden;
+        transition: all 0.3s ease;
+        background: #fff;
+    }
+    .product-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.08) !important;
+    }
+    .product-image-container {
+        overflow: hidden;
+        border-radius: 16px 16px 0 0;
+    }
+    .product-card img {
+        height: 240px;
+        width: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    .product-card:hover img {
+        transform: scale(1.05);
+    }
+    .product-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #2b2b2b;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        height: 44px;
+        line-height: 1.4;
+    }
+    .product-desc {
+        font-size: 0.85rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        height: 38px;
+    }
+    .product-price {
+        color: #d9534f;
+        font-weight: 700;
+        font-size: 1.15rem;
     }
 
-    .add-to-cart {
-        border-radius: 20px;
-        padding: 5px 12px;
+    /* Nút thêm giỏ hàng */
+    .btn-add-cart {
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        /* Giữ nút nổi lên trên thẻ a stretched-link */
+        position: relative;
+        z-index: 2; 
+    }
+    .btn-add-cart:hover {
+        background-color: #d9534f;
+        color: white !important;
+        border-color: #d9534f;
+    }
+
+    /* Badge HOT */
+    .badge-hot {
+        font-size: 0.75rem;
+        padding: 0.4em 0.8em;
+        letter-spacing: 1px;
     }
 </style>
 
-<div class="row">
-    <!-- Sidebar Filter -->
-    <div class="col-md-3">
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="bi bi-funnel"></i> Bộ lọc</h5>
-            </div>
-            <div class="card-body">
-                <form method="get" asp-action="Index">
-                    <div class="mb-3">
-                        <label class="form-label">Danh mục</label>
-                        <select name="categoryId" class="form-select" onchange="this.form.submit()">
-                            <option value="0">-- Tất cả --</option>
-                            @foreach (var cat in Model.Categories)
-                            {
-                                <option value="@cat.CategoryID" selected="@(Model.SearchInput.CategoryID == cat.CategoryID)">
-                                    @cat.CategoryName
-                                </option>
-                            }
-                        </select>
-                    </div>
-
-```
-                <div class="mb-3">
-                    <label class="form-label">Khoảng giá</label>
-                    <div class="input-group mb-2">
-                        <span class="input-group-text">Từ</span>
-                        <input type="number" name="minPrice" class="form-control" value="@Model.SearchInput.MinPrice" />
-                    </div>
-                    <div class="input-group">
-                        <span class="input-group-text">Đến</span>
-                        <input type="number" name="maxPrice" class="form-control" value="@Model.SearchInput.MaxPrice" />
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Tìm kiếm</label>
-                    <input type="text" name="searchValue" class="form-control" value="@Model.SearchInput.SearchValue" placeholder="Nhập tên sản phẩm..." />
-                </div>
-
-                <button type="submit" class="btn btn-primary w-100">
-                    <i class="bi bi-search"></i> Lọc sản phẩm
-                </button>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- Product List -->
-<div class="col-md-9">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4>Sản phẩm (@Model.SearchResult.RowCount)</h4>
-    </div>
-
+<div class="container py-4">
     <div class="row">
-        @foreach (var product in Model.SearchResult.DataItems)
-        {
-            <div class="col-md-4 col-sm-6 mb-4">
-                <div class="card product-card h-100 shadow-sm border-0">
+        <div class="col-lg-3 col-md-4 mb-4">
+            <div class="card shadow-sm filter-card">
+                <div class="card-header">
+                    <h5 class="mb-0 text-primary fw-bold">
+                        <i class="bi bi-funnel-fill me-2"></i>Bộ lọc
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="get" asp-action="Index">
+                        
+                        <div class="mb-4">
+                            <label class="form-label filter-label">Danh mục</label>
+                            <select name="categoryId" class="form-select filter-input" onchange="this.form.submit()">
+                                <option value="0">-- Tất cả sản phẩm --</option>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <option value="@cat.CategoryID" selected="@(Model.SearchInput.CategoryID == cat.CategoryID)">
+                                        @cat.CategoryName
+                                    </option>
+                                }
+                            </select>
+                        </div>
 
-                    <div class="position-relative">
-                        <img src="~/images/products/@product.Photo" class="card-img-top">
+                        <div class="mb-4">
+                            <label class="form-label filter-label">Khoảng giá (VNĐ)</label>
+                            <div class="input-group mb-3 shadow-sm rounded-3">
+                                <span class="input-group-text bg-white border-end-0 text-muted">Từ</span>
+                                <input type="number" name="minPrice" class="form-control border-start-0 filter-input ps-0" value="@Model.SearchInput.MinPrice" placeholder="0" />
+                            </div>
+                            <div class="input-group shadow-sm rounded-3">
+                                <span class="input-group-text bg-white border-end-0 text-muted">Đến</span>
+                                <input type="number" name="maxPrice" class="form-control border-start-0 filter-input ps-0" value="@Model.SearchInput.MaxPrice" placeholder="Vô hạn" />
+                            </div>
+                        </div>
 
-                        <span class="badge bg-danger position-absolute top-0 start-0 m-2">
-                            HOT
-                        </span>
-                    </div>
+                        <div class="mb-4">
+                            <label class="form-label filter-label">Tìm kiếm</label>
+                            <div class="input-group shadow-sm rounded-3">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" name="searchValue" class="form-control border-start-0 filter-input ps-0" value="@Model.SearchInput.SearchValue" placeholder="Nhập tên sản phẩm..." />
+                            </div>
+                        </div>
 
-                    <div class="card-body d-flex flex-column">
-                        <h6 class="card-title">@product.ProductName</h6>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3 shadow-sm">
+                            Áp dụng bộ lọc
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
 
-                        <p class="card-text text-muted">
-                            @(product.ProductDescription?.Length > 50
-                                ? product.ProductDescription.Substring(0, 50) + "..."
-                                : product.ProductDescription)
-                        </p>
+        <div class="col-lg-9 col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                <h4 class="mb-0 fw-bold text-dark">
+                    Danh sách sản phẩm 
+                    <span class="badge bg-primary rounded-pill fs-6 ms-2">@Model.SearchResult.RowCount</span>
+                </h4>
+            </div>
 
-                        <div class="mt-auto d-flex justify-content-between align-items-center">
-                            <span class="price">
-                                @product.Price.ToString("#,##0") đ
-                            </span>
+            <div class="row gx-4 gy-4">
+                @foreach (var product in Model.SearchResult.DataItems)
+                {
+                    <div class="col-xl-4 col-md-6 col-sm-6">
+                        <div class="card product-card h-100 shadow-sm border-0 position-relative">
+                            
+                            <a href="@Url.Action("Detail", new { id = product.ProductID })" class="stretched-link text-decoration-none text-dark"></a>
 
-                            <button class="btn btn-sm btn-outline-danger add-to-cart"
-                                    data-product-id="@product.ProductID">
-                                <i class="bi bi-cart-plus"></i>
-                            </button>
+                            <div class="position-relative product-image-container">
+                                <img src="~/images/products/@product.Photo" alt="@product.ProductName" onerror="this.src='/images/no-image.png'">
+                                
+                                <span class="badge bg-danger rounded-pill position-absolute top-0 start-0 m-3 shadow-sm badge-hot">
+                                    <i class="bi bi-fire"></i> HOT
+                                </span>
+                            </div>
+
+                            <div class="card-body d-flex flex-column p-4">
+                                <h6 class="product-title mb-2">@product.ProductName</h6>
+                                
+                                <p class="product-desc text-muted mb-3">
+                                    @product.ProductDescription
+                                </p>
+
+                                <div class="mt-auto d-flex justify-content-between align-items-center">
+                                    <span class="product-price">
+                                        @product.Price.ToString("#,##0") đ
+                                    </span>
+
+                                    <button class="btn btn-outline-danger btn-add-cart shadow-sm" 
+                                            data-product-id="@product.ProductID" 
+                                            title="Thêm vào giỏ hàng">
+                                        <i class="bi bi-cart-plus fs-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
-
-                    <a href="@Url.Action("Detail", new { id = product.ProductID })" class="stretched-link"></a>
-                </div>
-            </div>
-        }
-    </div>
-
-    @if (Model.SearchResult.DataItems.Count == 0)
-    {
-        <div class="alert alert-info text-center">
-            Không tìm thấy sản phẩm nào.
-        </div>
-    }
-
-    <!-- Pagination -->
-    @if (Model.SearchResult.PageCount > 1)
-    {
-        <nav>
-            <ul class="pagination justify-content-center">
-                @for (int i = 1; i <= Model.SearchResult.PageCount; i++)
-                {
-                    <li class="page-item @(i == Model.SearchResult.Page ? "active" : "")">
-                        <a class="page-link" href="@Url.Action("Index", new {
-                            page = i,
-                            categoryId = Model.SearchInput.CategoryID,
-                            minPrice = Model.SearchInput.MinPrice,
-                            maxPrice = Model.SearchInput.MaxPrice,
-                            searchValue = Model.SearchInput.SearchValue
-                        })">@i</a>
-                    </li>
                 }
-            </ul>
-        </nav>
-    }
-</div>
-```
+            </div>
 
+            @if (Model.SearchResult.DataItems.Count == 0)
+            {
+                <div class="text-center py-5 my-4 bg-white rounded-4 shadow-sm border">
+                    <i class="bi bi-box-seam text-muted" style="font-size: 4rem;"></i>
+                    <h5 class="mt-3 fw-bold text-dark">Không có sản phẩm nào</h5>
+                    <p class="text-muted">Rất tiếc, chúng tôi không tìm thấy sản phẩm phù hợp với bộ lọc của bạn.</p>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-primary rounded-pill px-4">Xóa bộ lọc</a>
+                </div>
+            }
+
+            @if (Model.SearchResult.PageCount > 1)
+            {
+                <nav class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        @for (int i = 1; i <= Model.SearchResult.PageCount; i++)
+                        {
+                            <li class="page-item @(i == Model.SearchResult.Page ? "active" : "")">
+                                <a class="page-link shadow-sm mx-1 rounded-3 @(i == Model.SearchResult.Page ? "border-0" : "text-dark")" 
+                                   href="@Url.Action("Index", new {
+                                       page = i,
+                                       categoryId = Model.SearchInput.CategoryID,
+                                       minPrice = Model.SearchInput.MinPrice,
+                                       maxPrice = Model.SearchInput.MaxPrice,
+                                       searchValue = Model.SearchInput.SearchValue
+                                   })">@i</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
 </div>
 
 @section Scripts {
-
 <script>
-    $('.add-to-cart').click(function (e) {
-        e.preventDefault();
-        e.stopPropagation();
+    $(document).ready(function() {
+        // Xử lý thêm vào giỏ hàng
+        $('.btn-add-cart').click(function (e) {
+            e.preventDefault(); // Ngăn chặn sự kiện mặc định
+            e.stopPropagation(); // Ngăn chặn nổi bọt sự kiện (để không bị click vào thẻ <a> stretched-link)
 
-        var productId = $(this).data('product-id');
+            var productId = $(this).data('product-id');
+            var btn = $(this);
 
-        $.post('@Url.Action("AddToCart", "Cart")',
-            { productId: productId, quantity: 1 })
-            .done(function (res) {
-                alert("Đã thêm vào giỏ hàng");
-            })
-            .fail(function () {
-                alert("Lỗi!");
-            });
+            // Thêm hiệu ứng loading nhỏ vào nút (tùy chọn)
+            var originalIcon = btn.html();
+            btn.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
+
+            $.post('@Url.Action("AddToCart", "Cart")', 
+                { productId: productId, quantity: 1 })
+                .done(function (res) {
+                    // Bạn có thể thay alert bằng thư viện Toast (như Toastr) để thông báo đẹp hơn
+                    alert("Đã thêm sản phẩm vào giỏ hàng thành công!");
+                })
+                .fail(function () {
+                    alert("Có lỗi xảy ra, vui lòng thử lại!");
+                })
+                .always(function () {
+                    // Trả lại icon cũ
+                    btn.html(originalIcon);
+                });
+        });
     });
 </script>
-
 }
